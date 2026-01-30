@@ -1,0 +1,40 @@
+# Build directories
+build/
+out/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+
+# VS Code - keep settings, ignore user-specific
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/c_cpp_properties.json
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# Generated files
+*.elf
+*.bin
+*.hex
+*.map
+*.o
+*.a
+*.d
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Downloaded libraries (can be re-fetched)
+# Uncomment if you want to exclude from git:
+# lib/CMSIS/
+# lib/STM32F4xx_HAL_Driver/
