@@ -55,10 +55,12 @@ add_compile_definitions(USE_HAL_DRIVER)
 # Include directories
 include_directories(
     ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/src/usb
     ${CMAKE_SOURCE_DIR}/src/device/${MCU_FAMILY_LOWER}
     ${CMAKE_SOURCE_DIR}/lib/CMSIS/Include
     ${CMAKE_SOURCE_DIR}/lib/CMSIS/Device/ST/${MCU_FAMILY}xx/Include
     ${CMAKE_SOURCE_DIR}/lib/${MCU_FAMILY}xx_HAL_Driver/Inc
+    ${CMAKE_SOURCE_DIR}/lib/tinyusb
 )
 
 # Source files
@@ -67,6 +69,16 @@ file(GLOB_RECURSE HAL_SOURCES "lib/${MCU_FAMILY}xx_HAL_Driver/Src/*.c")
 list(FILTER HAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")
 file(GLOB_RECURSE APP_SOURCES "src/*.c" "src/*.cpp")
 
+# TinyUSB sources
+set(TINYUSB_SOURCES
+    lib/tinyusb/tusb.c
+    lib/tinyusb/common/tusb_fifo.c
+    lib/tinyusb/device/usbd.c
+    lib/tinyusb/device/usbd_control.c
+    lib/tinyusb/class/cdc/cdc_device.c
+    lib/tinyusb/portable/synopsys/dwc2/dcd_dwc2.c
+)
+
 # Startup file
 set(STARTUP_FILE "${CMAKE_SOURCE_DIR}/src/device/stm32f4/startup_stm32f407xx.s")
 
@@ -74,6 +86,7 @@ set(STARTUP_FILE "${CMAKE_SOURCE_DIR}/src/device/stm32f4/startup_stm32f407xx.s")
 add_executable(${PROJECT_NAME}
     ${APP_SOURCES}
     ${HAL_SOURCES}
+    ${TINYUSB_SOURCES}
     ${STARTUP_FILE}
 )
 
