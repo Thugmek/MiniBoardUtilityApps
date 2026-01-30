@@ -16,7 +16,11 @@
             "svdFile": "${workspaceFolder}/lib/CMSIS/Device/ST/STM32F4xx/SVD/STM32F407.svd",
             "runToEntryPoint": "main",
             "preLaunchTask": "Build Debug STM32F407",
-            "showDevDebugOutput": "none"
+            "showDevDebugOutput": "none",
+            //TODO - use local toolchain path
+            "armToolchainPath": "/home/thugmek/Documents/Prusa-Firmware-Buddy-Private/.dependencies/gcc-arm-none-eabi-13.3.1/bin",
+            "toolchainPrefix": "arm-none-eabi",
+            "gdbPath": "gdb-multiarch",
         },
         {
             "name": "Attach STM32F407 (OpenOCD)",
