@@ -2,12 +2,12 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug STM32F407 (OpenOCD)",
+            "name": "Debug K-Thermocouple F407 (OpenOCD)",
             "type": "cortex-debug",
             "request": "launch",
             "servertype": "openocd",
             "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/build/stm32f407_debug/k-thermocouple-reader.elf",
+            "executable": "${workspaceFolder}/build/k-thermocouple_f407_debug/k-thermocouple.elf",
             "device": "STM32F407VG",
             "configFiles": [
                 "interface/stlink.cfg",
@@ -15,7 +15,7 @@
             ],
             "svdFile": "${workspaceFolder}/lib/CMSIS/Device/ST/STM32F4xx/SVD/STM32F407.svd",
             "runToEntryPoint": "main",
-            "preLaunchTask": "Build Debug STM32F407",
+            "preLaunchTask": "Build K-Thermocouple Debug F407",
             "showDevDebugOutput": "none",
             //TODO - use local toolchain path
             "armToolchainPath": "/home/thugmek/Documents/Prusa-Firmware-Buddy-Private/.dependencies/gcc-arm-none-eabi-13.3.1/bin",
@@ -23,12 +23,12 @@
             "gdbPath": "gdb-multiarch",
         },
         {
-            "name": "Attach STM32F407 (OpenOCD)",
+            "name": "Attach K-Thermocouple F407 (OpenOCD)",
             "type": "cortex-debug",
             "request": "attach",
             "servertype": "openocd",
             "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/build/stm32f407_debug/k-thermocouple-reader.elf",
+            "executable": "${workspaceFolder}/build/k-thermocouple_f407_debug/k-thermocouple.elf",
             "device": "STM32F407VG",
             "configFiles": [
                 "interface/stlink.cfg",
@@ -38,17 +38,38 @@
             "showDevDebugOutput": "none"
         },
         {
-            "name": "Debug STM32F407 (J-Link)",
+            "name": "Debug K-Thermocouple F407 (J-Link)",
             "type": "cortex-debug",
             "request": "launch",
             "servertype": "jlink",
             "cwd": "${workspaceFolder}",
-            "executable": "${workspaceFolder}/build/stm32f407_debug/k-thermocouple-reader.elf",
+            "executable": "${workspaceFolder}/build/k-thermocouple_f407_debug/k-thermocouple.elf",
             "device": "STM32F407VG",
             "interface": "swd",
             "runToEntryPoint": "main",
-            "preLaunchTask": "Build Debug STM32F407",
+            "preLaunchTask": "Build K-Thermocouple Debug F407",
             "showDevDebugOutput": "none"
+        },
+        {
+            "name": "Debug Extruder-Test F407 (OpenOCD)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/extruder-test_f407_debug/extruder-test.elf",
+            "device": "STM32F407VG",
+            "configFiles": [
+                "interface/stlink.cfg",
+                "target/stm32f4x.cfg"
+            ],
+            "svdFile": "${workspaceFolder}/lib/CMSIS/Device/ST/STM32F4xx/SVD/STM32F407.svd",
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build Extruder-Test Debug F407",
+            "showDevDebugOutput": "none",
+            //TODO - use local toolchain path
+            "armToolchainPath": "/home/thugmek/Documents/Prusa-Firmware-Buddy-Private/.dependencies/gcc-arm-none-eabi-13.3.1/bin",
+            "toolchainPrefix": "arm-none-eabi",
+            "gdbPath": "gdb-multiarch",
         }
     ]
 }

@@ -16,70 +16,142 @@
             }
         },
         {
-            "name": "stm32f407_debug",
-            "displayName": "STM32F407 Debug",
-            "description": "Debug build for STM32F407VG",
+            "name": "k-thermocouple_f407_debug",
+            "displayName": "K-Thermocouple STM32F407 Debug",
+            "description": "K-Thermocouple debug build for STM32F407VG",
             "inherits": "base",
-            "binaryDir": "${sourceDir}/build/stm32f407_debug",
+            "binaryDir": "${sourceDir}/build/k-thermocouple_f407_debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "MCU": "STM32F407VG",
-                "BOARD": "GENERIC_F407"
+                "BOARD": "GENERIC_F407",
+                "APP": "k-thermocouple"
             }
         },
         {
-            "name": "stm32f407_release",
-            "displayName": "STM32F407 Release",
-            "description": "Release build for STM32F407VG",
+            "name": "k-thermocouple_f407_release",
+            "displayName": "K-Thermocouple STM32F407 Release",
+            "description": "K-Thermocouple release build for STM32F407VG",
             "inherits": "base",
-            "binaryDir": "${sourceDir}/build/stm32f407_release",
+            "binaryDir": "${sourceDir}/build/k-thermocouple_f407_release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "MCU": "STM32F407VG",
-                "BOARD": "GENERIC_F407"
+                "BOARD": "GENERIC_F407",
+                "APP": "k-thermocouple"
             }
         },
         {
-            "name": "stm32f429_debug",
-            "displayName": "STM32F429 Debug",
-            "description": "Debug build for STM32F429VI",
+            "name": "k-thermocouple_f429_debug",
+            "displayName": "K-Thermocouple STM32F429 Debug",
+            "description": "K-Thermocouple debug build for STM32F429VI",
             "inherits": "base",
-            "binaryDir": "${sourceDir}/build/stm32f429_debug",
+            "binaryDir": "${sourceDir}/build/k-thermocouple_f429_debug",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Debug",
                 "MCU": "STM32F429VI",
-                "BOARD": "GENERIC_F429"
+                "BOARD": "GENERIC_F429",
+                "APP": "k-thermocouple"
             }
         },
         {
-            "name": "stm32f429_release",
-            "displayName": "STM32F429 Release",
-            "description": "Release build for STM32F429VI",
+            "name": "k-thermocouple_f429_release",
+            "displayName": "K-Thermocouple STM32F429 Release",
+            "description": "K-Thermocouple release build for STM32F429VI",
             "inherits": "base",
-            "binaryDir": "${sourceDir}/build/stm32f429_release",
+            "binaryDir": "${sourceDir}/build/k-thermocouple_f429_release",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Release",
                 "MCU": "STM32F429VI",
-                "BOARD": "GENERIC_F429"
+                "BOARD": "GENERIC_F429",
+                "APP": "k-thermocouple"
+            }
+        },
+        {
+            "name": "extruder-test_f407_debug",
+            "displayName": "Extruder Test STM32F407 Debug",
+            "description": "Extruder Test debug build for STM32F407VG",
+            "inherits": "base",
+            "binaryDir": "${sourceDir}/build/extruder-test_f407_debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "MCU": "STM32F407VG",
+                "BOARD": "GENERIC_F407",
+                "APP": "extruder-test"
+            }
+        },
+        {
+            "name": "extruder-test_f407_release",
+            "displayName": "Extruder Test STM32F407 Release",
+            "description": "Extruder Test release build for STM32F407VG",
+            "inherits": "base",
+            "binaryDir": "${sourceDir}/build/extruder-test_f407_release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "MCU": "STM32F407VG",
+                "BOARD": "GENERIC_F407",
+                "APP": "extruder-test"
+            }
+        },
+        {
+            "name": "extruder-test_f429_debug",
+            "displayName": "Extruder Test STM32F429 Debug",
+            "description": "Extruder Test debug build for STM32F429VI",
+            "inherits": "base",
+            "binaryDir": "${sourceDir}/build/extruder-test_f429_debug",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Debug",
+                "MCU": "STM32F429VI",
+                "BOARD": "GENERIC_F429",
+                "APP": "extruder-test"
+            }
+        },
+        {
+            "name": "extruder-test_f429_release",
+            "displayName": "Extruder Test STM32F429 Release",
+            "description": "Extruder Test release build for STM32F429VI",
+            "inherits": "base",
+            "binaryDir": "${sourceDir}/build/extruder-test_f429_release",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "MCU": "STM32F429VI",
+                "BOARD": "GENERIC_F429",
+                "APP": "extruder-test"
             }
         }
     ],
     "buildPresets": [
         {
-            "name": "stm32f407_debug",
-            "configurePreset": "stm32f407_debug"
+            "name": "k-thermocouple_f407_debug",
+            "configurePreset": "k-thermocouple_f407_debug"
         },
         {
-            "name": "stm32f407_release",
-            "configurePreset": "stm32f407_release"
+            "name": "k-thermocouple_f407_release",
+            "configurePreset": "k-thermocouple_f407_release"
         },
         {
-            "name": "stm32f429_debug",
-            "configurePreset": "stm32f429_debug"
+            "name": "k-thermocouple_f429_debug",
+            "configurePreset": "k-thermocouple_f429_debug"
         },
         {
-            "name": "stm32f429_release",
-            "configurePreset": "stm32f429_release"
+            "name": "k-thermocouple_f429_release",
+            "configurePreset": "k-thermocouple_f429_release"
+        },
+        {
+            "name": "extruder-test_f407_debug",
+            "configurePreset": "extruder-test_f407_debug"
+        },
+        {
+            "name": "extruder-test_f407_release",
+            "configurePreset": "extruder-test_f407_release"
+        },
+        {
+            "name": "extruder-test_f429_debug",
+            "configurePreset": "extruder-test_f429_debug"
+        },
+        {
+            "name": "extruder-test_f429_release",
+            "configurePreset": "extruder-test_f429_release"
         }
     ]
 }

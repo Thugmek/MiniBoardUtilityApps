@@ -2,12 +2,12 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Configure Debug STM32F407",
+            "label": "Configure K-Thermocouple Debug F407",
             "type": "shell",
             "command": "cmake",
             "args": [
                 "--preset",
-                "stm32f407_debug"
+                "k-thermocouple_f407_debug"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -15,12 +15,12 @@
             "problemMatcher": []
         },
         {
-            "label": "Configure Release STM32F407",
+            "label": "Configure K-Thermocouple Release F407",
             "type": "shell",
             "command": "cmake",
             "args": [
                 "--preset",
-                "stm32f407_release"
+                "k-thermocouple_f407_release"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -28,13 +28,13 @@
             "problemMatcher": []
         },
         {
-            "label": "Build Debug STM32F407",
+            "label": "Build K-Thermocouple Debug F407",
             "type": "shell",
             "command": "cmake",
             "args": [
                 "--build",
                 "--preset",
-                "stm32f407_debug"
+                "k-thermocouple_f407_debug"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -44,32 +44,32 @@
                 "isDefault": true
             },
             "problemMatcher": "$gcc",
-            "dependsOn": "Configure Debug STM32F407"
+            "dependsOn": "Configure K-Thermocouple Debug F407"
         },
         {
-            "label": "Build Release STM32F407",
+            "label": "Build K-Thermocouple Release F407",
             "type": "shell",
             "command": "cmake",
             "args": [
                 "--build",
                 "--preset",
-                "stm32f407_release"
+                "k-thermocouple_f407_release"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "group": "build",
             "problemMatcher": "$gcc",
-            "dependsOn": "Configure Release STM32F407"
+            "dependsOn": "Configure K-Thermocouple Release F407"
         },
         {
-            "label": "Clean Debug STM32F407",
+            "label": "Clean K-Thermocouple Debug F407",
             "type": "shell",
             "command": "cmake",
             "args": [
                 "--build",
                 "--preset",
-                "stm32f407_debug",
+                "k-thermocouple_f407_debug",
                 "--target",
                 "clean"
             ],
@@ -79,15 +79,12 @@
             "problemMatcher": []
         },
         {
-            "label": "Clean Release STM32F407",
+            "label": "Configure Extruder-Test Debug F407",
             "type": "shell",
             "command": "cmake",
             "args": [
-                "--build",
                 "--preset",
-                "stm32f407_release",
-                "--target",
-                "clean"
+                "extruder-test_f407_debug"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
@@ -95,19 +92,50 @@
             "problemMatcher": []
         },
         {
-            "label": "Flash STM32F407 (OpenOCD)",
+            "label": "Build Extruder-Test Debug F407",
+            "type": "shell",
+            "command": "cmake",
+            "args": [
+                "--build",
+                "--preset",
+                "extruder-test_f407_debug"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "group": "build",
+            "problemMatcher": "$gcc",
+            "dependsOn": "Configure Extruder-Test Debug F407"
+        },
+        {
+            "label": "Flash K-Thermocouple F407 (OpenOCD)",
             "type": "shell",
             "command": "openocd",
             "args": [
                 "-f", "interface/stlink.cfg",
                 "-f", "target/stm32f4x.cfg",
-                "-c", "program build/stm32f407_debug/k-thermocouple-reader.elf verify reset exit"
+                "-c", "program build/k-thermocouple_f407_debug/k-thermocouple.elf verify reset exit"
             ],
             "options": {
                 "cwd": "${workspaceFolder}"
             },
             "problemMatcher": [],
-            "dependsOn": "Build Debug STM32F407"
+            "dependsOn": "Build K-Thermocouple Debug F407"
+        },
+        {
+            "label": "Flash Extruder-Test F407 (OpenOCD)",
+            "type": "shell",
+            "command": "openocd",
+            "args": [
+                "-f", "interface/stlink.cfg",
+                "-f", "target/stm32f4x.cfg",
+                "-c", "program build/extruder-test_f407_debug/extruder-test.elf verify reset exit"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "problemMatcher": [],
+            "dependsOn": "Build Extruder-Test Debug F407"
         }
     ]
 }

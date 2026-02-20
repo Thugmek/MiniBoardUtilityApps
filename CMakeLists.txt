@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# App selection - determines which main.cpp and app-specific sources to use
+set(APP "k-thermocouple" CACHE STRING "Application to build (k-thermocouple, extruder-test)")
+
 # MCU configuration - can be overridden via -DMCU=...
 set(MCU "STM32F407VG" CACHE STRING "Target MCU")
 set(BOARD "GENERIC_F407" CACHE STRING "Target board")
@@ -27,7 +30,13 @@ else()
     message(FATAL_ERROR "Unsupported MCU: ${MCU}")
 endif()
 
-project(k-thermocouple-reader
+# Validate APP selection
+set(APP_DIR "${CMAKE_SOURCE_DIR}/src/apps/${APP}")
+if(NOT EXISTS "${APP_DIR}")
+    message(FATAL_ERROR "Unknown APP: ${APP}. Available apps: k-thermocouple, extruder-test")
+endif()
+
+project(${APP}
     VERSION 1.0.0
     LANGUAGES C CXX ASM
 )
@@ -46,7 +55,7 @@ set(CMAKE_C_FLAGS_RELEASE "-Os -DNDEBUG")
 set(CMAKE_CXX_FLAGS_RELEASE "-Os -DNDEBUG")
 
 # Linker flags
-set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${CPU_FLAGS} -T${LINKER_SCRIPT} -Wl,--gc-sections -Wl,-Map=${PROJECT_NAME}.map --specs=nano.specs --specs=nosys.specs")
+set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} ${CPU_FLAGS} -T${LINKER_SCRIPT} -Wl,--gc-sections -Wl,-Map=${PROJECT_NAME}.map --specs=nano.specs --specs=nosys.specs -u _printf_float")
 
 # MCU definition
 add_compile_definitions(${MCU_LINE})
@@ -63,11 +72,14 @@ include_directories(
     ${CMAKE_SOURCE_DIR}/lib/tinyusb
 )
 
-# Source files
+# Source files - shared platform code (exclude apps directory)
 file(GLOB_RECURSE HAL_SOURCES "lib/${MCU_FAMILY}xx_HAL_Driver/Src/*.c")
-# Exclude template files from HAL driver
 list(FILTER HAL_SOURCES EXCLUDE REGEX ".*_template\\.c$")
-file(GLOB_RECURSE APP_SOURCES "src/*.c" "src/*.cpp")
+file(GLOB_RECURSE PLATFORM_SOURCES "src/*.c" "src/*.cpp")
+list(FILTER PLATFORM_SOURCES EXCLUDE REGEX ".*/apps/.*")
+
+# App-specific sources
+file(GLOB_RECURSE APP_SOURCES "${APP_DIR}/*.c" "${APP_DIR}/*.cpp")
 
 # TinyUSB sources
 set(TINYUSB_SOURCES
@@ -84,6 +96,7 @@ set(STARTUP_FILE "${CMAKE_SOURCE_DIR}/src/device/stm32f4/startup_stm32f407xx.s")
 
 # Create executable
 add_executable(${PROJECT_NAME}
+    ${PLATFORM_SOURCES}
     ${APP_SOURCES}
     ${HAL_SOURCES}
     ${TINYUSB_SOURCES}

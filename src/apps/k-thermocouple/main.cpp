@@ -7,12 +7,16 @@
 #include "stm32f4xx_hal.h"
 #include "tusb.h"
 #include "usb/usb_device.h"
+#include "drivers/max6675.hpp"
 
 // Clock configuration (defined in system_clock.c)
 extern "C" void SystemClock_Config(void);
 
-// Prevent optimizer from removing test variables
-volatile int result;
+// MAX6675 thermocouple sensor (CS on PA0)
+MAX6675 thermocouple1(GPIOA, GPIO_PIN_0);
+MAX6675 thermocouple2(GPIOD, GPIO_PIN_11);
+MAX6675 thermocouple3(GPIOC, GPIO_PIN_8);
+MAX6675 thermocouple4(GPIOC, GPIO_PIN_9);
 
 int main() {
     // Initialize HAL
@@ -24,7 +28,12 @@ int main() {
     // Initialize USB CDC
     usb_device_init();
 
-    uint32_t counter = 0;
+    // Initialize MAX6675 thermocouple sensor
+    thermocouple1.init();
+    thermocouple2.init();
+    thermocouple3.init();
+    thermocouple4.init();
+
     uint32_t last_tick = 0;
 
     // Main loop
@@ -40,14 +49,17 @@ int main() {
             // tud_mounted() checks if device is configured by host (more reliable than tud_cdc_connected)
             if (tud_mounted()) {
                 char buf[80];
-                int len = snprintf(buf, sizeof(buf),
-                    "Hello from STM32F407! Counter=%lu\r\n", counter);
-
+                int len;
+                float temperature1, temperature2, temperature3, temperature4;
+                thermocouple1.readTemperature(temperature1);
+                thermocouple2.readTemperature(temperature2);
+                thermocouple3.readTemperature(temperature3);
+                thermocouple4.readTemperature(temperature4);
+                len = snprintf(buf, sizeof(buf), "Temperature: %.2f %.2f %.2f %.2f C\r\n", temperature1, temperature2, temperature3, temperature4);
                 if (len > 0) {
                     tud_cdc_write(buf, len);
                     tud_cdc_write_flush();
                 }
-                counter++;
             }
         }
     }
