@@ -83,6 +83,12 @@ public:
     bool isMoving() const;
 
     /**
+     * @brief Get remaining step count for the current movement
+     * @return number of steps still to be generated, 0 if idle
+     */
+    uint32_t stepsRemaining() const { return steps_remaining_; }
+
+    /**
      * @brief Stop any ongoing movement immediately
      */
     void stop();
