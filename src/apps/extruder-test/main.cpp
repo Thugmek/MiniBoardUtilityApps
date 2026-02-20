@@ -9,6 +9,7 @@
 #include "tusb.h"
 #include "usb/usb_device.h"
 #include "drivers/tmc2209.hpp"
+#include "drivers/distance_sensor.hpp"
 #include "terminal/terminal.hpp"
 
 // Clock configuration (defined in system_clock.c)
@@ -21,14 +22,21 @@ TMC2209 stepper(
     USART2,                 // UART peripheral
     {GPIOD, GPIO_PIN_5},   // pdn_uart pin
     GPIO_AF7_USART2,        // UART alternate function
-    TIM3,                   // step timer
+    TIM4,                   // step timer
     {GPIOE, GPIO_PIN_3}    // diag
 );
 
+DistanceSensor distSensor({GPIOB, GPIO_PIN_4}, TIM3, GPIO_AF2_TIM3);
+
+// 100000 steps = 241.92 mm
+static constexpr float STEPS_PER_MM = 100000.0f / 241.92f;
+
 // --- Command handlers ---
 
-static void waitForMove(uint32_t total_steps) {
+static void waitForMove(float total_mm, uint32_t total_steps) {
     uint32_t last_print = 0;
+    bool first_print = true;
+    distSensor.resetDistance();
 
     while (stepper.isMoving()) {
         usb_device_task();
@@ -36,10 +44,19 @@ static void waitForMove(uint32_t total_steps) {
         uint32_t now = HAL_GetTick();
         if (now - last_print >= 200) {
             last_print = now;
+
+            float sensor_mm = distSensor.getDistanceMm();
+            uint32_t pulses = distSensor.getPulseCount();
             uint32_t remaining = stepper.stepsRemaining();
-            uint32_t done = total_steps - remaining;
-            uint32_t pct = (done * 100) / total_steps;
-            Terminal::printf("\rProgress: %u%% (%u/%u steps)\x1b[K", pct, done, total_steps);
+            float done_mm = static_cast<float>(total_steps - remaining) / STEPS_PER_MM;
+
+            if (!first_print) {
+                Terminal::write("\x1b[A\x1b[A");  // Move cursor up 2 lines
+            }
+            first_print = false;
+
+            Terminal::printf("\rSensor: %.2f mm  (%u pulses)\x1b[K\r\n", sensor_mm, pulses);
+            Terminal::printf("\rProgress: %.2f / %.2f mm\x1b[K\r\n", done_mm, total_mm);
         }
 
         // Abort on any keypress
@@ -47,29 +64,39 @@ static void waitForMove(uint32_t total_steps) {
             char c;
             tud_cdc_read(&c, 1);
             stepper.stop();
-            Terminal::write("\r\nAborted.\r\n");
+            Terminal::write("Aborted.\r\n");
             return;
         }
     }
 
-    Terminal::printf("\rProgress: 100%% (%u/%u steps)\x1b[K\r\n", total_steps, total_steps);
+    if (!first_print) {
+        Terminal::write("\x1b[A\x1b[A");
+    }
+    float sensor_mm = distSensor.getDistanceMm();
+    uint32_t pulses = distSensor.getPulseCount();
+    Terminal::printf("\rSensor: %.2f mm  (%u pulses)\x1b[K\r\n", sensor_mm, pulses);
+    Terminal::printf("\rProgress: %.2f / %.2f mm\x1b[K\r\n", total_mm, total_mm);
     Terminal::write("Done.\r\n");
 }
 
 void cmd_move(const std::string_view* args, uint8_t) {
-    uint32_t steps = strtoul(args[0].data(), nullptr, 10);
-    uint32_t speed = strtoul(args[1].data(), nullptr, 10);
-    Terminal::printf("Moving %u steps forward at %u steps/s\r\n", steps, speed);
-    stepper.move(steps, Direction::Forward, speed);
-    waitForMove(steps);
+    float mm = strtof(args[0].data(), nullptr);
+    float speed_mm = strtof(args[1].data(), nullptr);
+    uint32_t steps = static_cast<uint32_t>(mm * STEPS_PER_MM);
+    uint32_t speed_steps = static_cast<uint32_t>(speed_mm * STEPS_PER_MM);
+    Terminal::printf("Moving %.2f mm forward at %.2f mm/s\r\n", mm, speed_mm);
+    stepper.move(steps, Direction::Forward, speed_steps);
+    waitForMove(mm, steps);
 }
 
 void cmd_back(const std::string_view* args, uint8_t) {
-    uint32_t steps = strtoul(args[0].data(), nullptr, 10);
-    uint32_t speed = strtoul(args[1].data(), nullptr, 10);
-    Terminal::printf("Moving %u steps backward at %u steps/s\r\n", steps, speed);
-    stepper.move(steps, Direction::Backward, speed);
-    waitForMove(steps);
+    float mm = strtof(args[0].data(), nullptr);
+    float speed_mm = strtof(args[1].data(), nullptr);
+    uint32_t steps = static_cast<uint32_t>(mm * STEPS_PER_MM);
+    uint32_t speed_steps = static_cast<uint32_t>(speed_mm * STEPS_PER_MM);
+    Terminal::printf("Moving %.2f mm backward at %.2f mm/s\r\n", mm, speed_mm);
+    stepper.move(steps, Direction::Backward, speed_steps);
+    waitForMove(mm, steps);
 }
 
 void cmd_stop(const std::string_view*, uint8_t) {
@@ -94,16 +121,46 @@ void cmd_microstep(const std::string_view* args, uint8_t) {
     Terminal::printf("Microsteps set to 1/%u\r\n", ms);
 }
 
+void cmd_distance(const std::string_view* args, uint8_t argc) {
+    uint32_t interval_ms = 500;
+    if (argc > 0) {
+        interval_ms = strtoul(args[0].data(), nullptr, 10);
+    }
+
+    distSensor.resetDistance();
+    Terminal::printf("Reading distance every %u ms (press any key to stop)\r\n", interval_ms);
+
+    uint32_t last_print = 0;
+    while (true) {
+        usb_device_task();
+
+        uint32_t now = HAL_GetTick();
+        if (now - last_print >= interval_ms) {
+            last_print = now;
+            float mm = distSensor.getDistanceMm();
+            uint32_t pulses = distSensor.getPulseCount();
+            Terminal::printf("\rDistance: %.2f mm  (%u pulses)\x1b[K", mm, pulses);
+        }
+
+        if (tud_cdc_available()) {
+            char c;
+            tud_cdc_read(&c, 1);
+            Terminal::write("\r\n");
+            return;
+        }
+    }
+}
+
 // --- Command definitions ---
 
 static const CommandParam move_params[] = {
-    {"steps", "Number of steps", true, nullptr},
-    {"speed", "Steps per second", false, "1000"},
+    {"mm", "Distance in mm", true, nullptr},
+    {"speed", "Speed in mm/s", false, "10"},
 };
 
 static const CommandParam back_params[] = {
-    {"steps", "Number of steps", true, nullptr},
-    {"speed", "Steps per second", false, "1000"},
+    {"mm", "Distance in mm", true, nullptr},
+    {"speed", "Speed in mm/s", false, "10"},
 };
 
 static const CommandParam current_params[] = {
@@ -116,10 +173,8 @@ static const CommandParam microstep_params[] = {
 };
 
 static const Command commands[] = {
-    {"move",      "Move stepper forward",  cmd_move,      move_params,      2},
-    {"back",      "Move stepper backward", cmd_back,      back_params,      2},
-    {"stop",      "Stop stepper",          cmd_stop,      nullptr,          0},
-    {"status",    "Show stepper status",   cmd_status,    nullptr,          0},
+    {"retract",   "Move stepper forward",  cmd_move,      move_params,      2},
+    {"extrude",   "Move stepper backward", cmd_back,      back_params,      2},
     {"current",   "Set motor current",     cmd_current,   current_params,   2},
     {"microstep", "Set microstepping",     cmd_microstep, microstep_params, 1},
 };
@@ -131,9 +186,10 @@ int main() {
     SystemClock_Config();
     usb_device_init();
     stepper.init();
-    stepper.setMotorCurrent(800, 400);
+    stepper.setMotorCurrent(1000, 200);
     stepper.setMicrosteps(16);
     stepper.enable();
+    distSensor.init();
 
     while (true) {
         usb_device_task();
@@ -154,6 +210,10 @@ void SysTick_Handler(void) {
 }
 
 void TIM3_IRQHandler(void) {
+    distSensor.overflowISR();
+}
+
+void TIM4_IRQHandler(void) {
     stepper.stepISR();
 }
 

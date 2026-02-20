@@ -109,6 +109,7 @@ private:
     void insertChar(char c);
     void deleteCharBack();
     void refreshLine();
+    void handleTab();
 
     // Arrow key / history
     void handleArrowKey(char key);

@@ -76,6 +76,8 @@ void Terminal::process() {
             cursor_pos_ = 0;
             history_index_ = -1;
             showPrompt();
+        } else if (c == '\t') {
+            handleTab();
         } else if (c == '\b' || c == 0x7F) {
             deleteCharBack();
         } else if (c >= ' ' && line_pos_ < MAX_LINE_LENGTH - 1) {
@@ -116,6 +118,68 @@ void Terminal::deleteCharBack() {
         memmove(&line_buf_[cursor_pos_ - 1], &line_buf_[cursor_pos_], line_pos_ - cursor_pos_);
         line_pos_--;
         cursor_pos_--;
+        refreshLine();
+    }
+}
+
+void Terminal::handleTab() {
+    // Only complete command name (first word, no spaces in input)
+    for (uint8_t i = 0; i < line_pos_; i++) {
+        if (line_buf_[i] == ' ') return;
+    }
+
+    std::string_view prefix(line_buf_, line_pos_);
+
+    // Collect matching command names
+    const char* matches[MAX_TOKENS];
+    uint8_t match_count = 0;
+
+    for (uint8_t i = 0; i < command_count_ && match_count < MAX_TOKENS; i++) {
+        std::string_view name(commands_[i].name);
+        if (name.size() >= prefix.size() && name.substr(0, prefix.size()) == prefix) {
+            matches[match_count++] = commands_[i].name;
+        }
+    }
+    // Include built-in "help"
+    std::string_view help_sv("help");
+    if (match_count < MAX_TOKENS &&
+        help_sv.size() >= prefix.size() && help_sv.substr(0, prefix.size()) == prefix) {
+        matches[match_count++] = "help";
+    }
+
+    if (match_count == 0) return;
+
+    if (match_count == 1) {
+        // Single match: complete and add trailing space
+        uint8_t len = strlen(matches[0]);
+        memcpy(line_buf_, matches[0], len);
+        line_buf_[len] = ' ';
+        line_pos_ = len + 1;
+        cursor_pos_ = line_pos_;
+        refreshLine();
+        return;
+    }
+
+    // Multiple matches: find longest common prefix
+    uint8_t common_len = strlen(matches[0]);
+    for (uint8_t i = 1; i < match_count; i++) {
+        uint8_t len = 0;
+        while (len < common_len && matches[i][len] == matches[0][len]) len++;
+        common_len = len;
+    }
+
+    if (common_len > line_pos_) {
+        // Extend input to common prefix
+        memcpy(line_buf_, matches[0], common_len);
+        line_pos_ = common_len;
+        cursor_pos_ = common_len;
+        refreshLine();
+    } else {
+        // Already at common prefix: show all matches
+        write("\r\n");
+        for (uint8_t i = 0; i < match_count; i++) {
+            printf("  %s\r\n", matches[i]);
+        }
         refreshLine();
     }
 }
